@@ -1,3 +1,5 @@
+import csv
+import io
 import unittest
 from app.incidents import (SEVERITIES, create_incident, list_incidents, change_status,
                            sla_hours, export_csv, metrics)
@@ -86,6 +88,40 @@ class IncidentTests(unittest.TestCase):
         self.assertIn("title,description", text)
         self.assertIn("Caso", text)
  
+    def test_csv_filter_by_severity(self):
+        for severity in sorted(SEVERITIES):
+            create_incident(f"Caso {severity}", "Descripcion", severity, self.items)
+
+        for severity in SEVERITIES:
+            with self.subTest(severity=severity):
+                rows = list(csv.DictReader(io.StringIO(
+                    export_csv(self.items, severity=severity))))
+                self.assertEqual([row["severity"] for row in rows], [severity])
+
+        self.assertEqual(
+            len(list(csv.DictReader(io.StringIO(export_csv(self.items))))),
+            len(SEVERITIES))
+
+    def test_csv_filter_validation_and_empty_results(self):
+        for severity in ("urgente", "", 123, []):
+            with self.subTest(severity=severity):
+                with self.assertRaisesRegex(ValueError, "^Severidad no valida$"):
+                    export_csv(self.items, severity=severity)
+
+        self.assertEqual(
+            export_csv(self.items, severity="critica"),
+            "id,title,description,severity,category,status\r\n")
+        self.assertEqual(
+            export_csv([]),
+            "id,title,description,severity,category,status\r\n")
+
+    def test_csv_filter_escapes_fields(self):
+        create_incident('Caso, "especial"', 'Linea 1\nLinea 2', "alta", self.items)
+        rows = list(csv.DictReader(io.StringIO(
+            export_csv(self.items, severity="alta"))))
+        self.assertEqual(rows[0]["title"], 'Caso, "especial"')
+        self.assertEqual(rows[0]["description"], "Linea 1\nLinea 2")
+
  
 if __name__ == "__main__":
     unittest.main()

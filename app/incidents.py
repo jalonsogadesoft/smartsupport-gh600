@@ -61,12 +61,17 @@ def sla_hours(severity):
     return mapping[severity]
  
  
-def export_csv(incidents):
+def export_csv(incidents, severity=None):
+    if severity is not None and (
+            not isinstance(severity, str) or severity not in SEVERITIES):
+        raise ValueError("Severidad no valida")
     output = io.StringIO()
     fields = ["id", "title", "description", "severity", "category", "status"]
     writer = csv.DictWriter(output, fieldnames=fields, extrasaction="ignore")
     writer.writeheader()
-    writer.writerows(incidents)
+    selected = (incident for incident in incidents
+                if severity is None or incident["severity"] == severity)
+    writer.writerows(selected)
     return output.getvalue()
  
  

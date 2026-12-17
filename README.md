@@ -22,6 +22,15 @@ curl -X POST http://127.0.0.1:8000/incidents \
   -d '{"title":"Acceso bloqueado","description":"No entra","severity":"alta"}'
 ```
 
+## Exportación CSV por severidad
+
+La función `app.incidents.export_csv(incidents, severity=None)` exporta todas
+las incidencias si se omite `severity`, o filtra por una severidad exacta:
+`baja`, `media`, `alta` o `critica`. Los filtros no admitidos provocan
+`ValueError("Severidad no valida")`. El CSV conserva las columnas
+`id,title,description,severity,category,status`; si no hay incidencias que
+coincidan, devuelve únicamente la cabecera.
+
 Ejecutar las pruebas con `python -m unittest discover -s tests -v`.
 
 ## SLA por severidad
