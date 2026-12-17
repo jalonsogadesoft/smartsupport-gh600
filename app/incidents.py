@@ -13,6 +13,10 @@ def normalize_title(value):
     return " ".join(value.strip().split())
  
  
+def _title_comparison_key(value):
+    return value.casefold()
+
+
 def create_incident(title, description, severity, incidents, category="general"):
     title = normalize_title(title)
     if not isinstance(description, str) or not description.strip():
@@ -21,7 +25,7 @@ def create_incident(title, description, severity, incidents, category="general")
         raise ValueError("Severidad no valida")
     if not isinstance(category, str) or not category.strip():
         raise ValueError("La categoria es obligatoria")
-    if any(i["title"].casefold() == title.casefold() for i in incidents):
+    if any(_title_comparison_key(i["title"]) == _title_comparison_key(title) for i in incidents):
         raise ValueError("Incidencia duplicada")
     next_id = max((i["id"] for i in incidents), default=0) + 1
     incident = {"id": next_id, "title": title, "description": description.strip(),
@@ -34,10 +38,10 @@ def list_incidents(incidents, status=None, category=None, text=None):
     if status is not None and status not in STATUSES:
         raise ValueError("Estado no valido")
     if text is not None:
-        text = text.casefold()
+        text = _title_comparison_key(text)
     return [i for i in incidents if (status is None or i["status"] == status)
             and (category is None or i["category"] == category)
-            and (text is None or text in i["title"].casefold())]
+            and (text is None or text in _title_comparison_key(i["title"]))]
  
  
 def change_status(incidents, incident_id, status):

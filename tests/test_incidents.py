@@ -34,6 +34,31 @@ class IncidentTests(unittest.TestCase):
         create_incident("Error VPN", "Fallo", "media", self.items)
         with self.assertRaises(ValueError):
             create_incident(" error vpn ", "Fallo nuevo", "media", self.items)
+
+    def test_title_comparison_and_whitespace(self):
+        item = create_incident("  Straße \t bloqueada  ", "Fallo", "media", self.items)
+        self.assertEqual(item["title"], "Straße bloqueada")
+        with self.assertRaisesRegex(ValueError, "^Incidencia duplicada$"):
+            create_incident("STRASSE   BLOQUEADA", "Fallo", "media", self.items)
+        self.assertEqual(list_incidents(self.items, text="STRASSE"), [item])
+        self.assertEqual(list_incidents(self.items, text=" Straße "), [])
+        self.assertEqual(list_incidents(self.items, text=""), [item])
+
+    def test_existing_titles_are_not_normalized_for_comparison(self):
+        self.items = [{"id": 1, "title": " Error  VPN ", "status": "abierta",
+                       "category": "red"}]
+        self.assertEqual(list_incidents(self.items, text="error vpn"), [])
+        item = create_incident("Error VPN", "Fallo", "media", self.items)
+        self.assertEqual(item["title"], "Error VPN")
+
+    def test_title_validation_precedes_other_validation(self):
+        for title in ("", " \t\n ", None, 123):
+            with self.subTest(title=title):
+                with self.assertRaisesRegex(ValueError, "^El titulo es obligatorio$"):
+                    create_incident(title, "", "invalida", self.items, "")
+        create_incident("Caso", "Fallo", "media", self.items)
+        with self.assertRaisesRegex(ValueError, "^La descripcion es obligatoria$"):
+            create_incident("caso", "", "media", self.items)
  
     def test_validation(self):
         with self.assertRaises(ValueError):
