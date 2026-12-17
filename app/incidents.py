@@ -30,11 +30,14 @@ def create_incident(title, description, severity, incidents, category="general")
     return incident
  
  
-def list_incidents(incidents, status=None, category=None):
+def list_incidents(incidents, status=None, category=None, text=None):
     if status is not None and status not in STATUSES:
         raise ValueError("Estado no valido")
+    if text is not None:
+        text = text.casefold()
     return [i for i in incidents if (status is None or i["status"] == status)
-            and (category is None or i["category"] == category)]
+            and (category is None or i["category"] == category)
+            and (text is None or text in i["title"].casefold())]
  
  
 def change_status(incidents, incident_id, status):

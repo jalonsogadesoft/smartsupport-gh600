@@ -11,6 +11,24 @@ class IncidentTests(unittest.TestCase):
         create_incident("  Acceso   bloqueado ", "No entra", "alta", self.items, "identidad")
         self.assertEqual(self.items[0]["title"], "Acceso bloqueado")
         self.assertEqual(len(list_incidents(self.items, category="identidad")), 1)
+
+    def test_search_title_with_filters(self):
+        self.items = [
+            {"title": "Error VPN", "status": "abierta", "category": "red"},
+            {"title": "error vpn", "status": "cerrada", "category": "red"},
+            {"title": "VPN lenta", "status": "abierta", "category": "acceso"},
+            {"title": "Otro error", "status": "abierta", "category": "red"},
+        ]
+        self.assertEqual(list_incidents(self.items, text="VPN"), self.items[:3])
+        self.assertEqual(list_incidents(self.items, text="vpn", status="cerrada"), self.items[1:2])
+        self.assertEqual(list_incidents(self.items, text="vpn", category="red"), self.items[:2])
+        self.assertEqual(list_incidents(self.items, text="vpn", status="abierta",
+                                        category="red"), self.items[:1])
+        self.assertEqual(list_incidents(self.items, text="inexistente"), [])
+        self.assertEqual(list_incidents(self.items, text=""), self.items)
+        self.assertEqual(list_incidents(self.items), self.items)
+        with self.assertRaises(ValueError):
+            list_incidents(self.items, text="vpn", status="invalido")
  
     def test_duplicate_case_insensitive(self):
         create_incident("Error VPN", "Fallo", "media", self.items)
