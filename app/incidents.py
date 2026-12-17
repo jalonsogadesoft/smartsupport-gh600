@@ -51,7 +51,7 @@ def change_status(incidents, incident_id, status):
  
  
 def sla_hours(severity):
-    mapping = {"baja": 72, "media": 24, "alta": 8, "critica": 2}
+    mapping = {"baja": 72, "media": 24, "alta": 8, "critica": 24}
     if severity not in mapping:
         raise ValueError("Severidad no valida")
     return mapping[severity]
