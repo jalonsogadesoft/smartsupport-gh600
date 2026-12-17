@@ -1,5 +1,5 @@
 import unittest
-from app.incidents import (create_incident, list_incidents, change_status,
+from app.incidents import (SEVERITIES, create_incident, list_incidents, change_status,
                            sla_hours, export_csv, metrics)
  
  
@@ -42,8 +42,13 @@ class IncidentTests(unittest.TestCase):
             create_incident("Caso", "x", "urgentisima", self.items)
  
     def test_sla(self):
-        self.assertEqual(sla_hours("critica"), 2)
-        self.assertEqual(sla_hours("baja"), 72)
+        expected = {"baja": 72, "media": 24, "alta": 8, "critica": 2}
+        self.assertEqual(SEVERITIES, set(expected))
+        for severity, hours in expected.items():
+            with self.subTest(severity=severity):
+                self.assertEqual(sla_hours(severity), hours)
+        with self.assertRaises(ValueError):
+            sla_hours("invalida")
  
     def test_status_and_metrics(self):
         item = create_incident("Caso", "x", "critica", self.items)
